@@ -3,10 +3,11 @@ import { motion } from 'framer-motion';
 import {
   Plus, Search, Store, MapPin, Phone, Mail,
   Wallet, Edit, Trash2, CheckCircle2,
-  PauseCircle, XCircle, AlertCircle, BarChart3,
+  PauseCircle, XCircle, AlertCircle, BarChart3, LockKeyhole,
 } from 'lucide-react';
 import { restaurantsApi } from '../api/restaurants';
 import { statsApi } from '../api/stats';
+import ResetPasswordModal from '../components/ResetPasswordModal';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
 import Input from '../components/ui/Input';
@@ -357,6 +358,7 @@ const ManageRestaurantModal = ({ restaurant, onClose, onUpdate }) => {
   const [creditNote, setCreditNote] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [resetUser, setResetUser] = useState(null);
 
   const loadWallet = async () => {
     try {
@@ -404,6 +406,23 @@ const ManageRestaurantModal = ({ restaurant, onClose, onUpdate }) => {
       <div className="p-6 space-y-6">
         {error && (
           <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>
+        )}
+
+        {restaurant.ownerId?.email && (
+          <div className="p-4 bg-ink-50 rounded-xl">
+            <p className="text-sm font-semibold text-ink-700">Compte propriétaire</p>
+            <p className="text-sm text-ink-500 mt-1">{restaurant.ownerId.email}</p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              icon={LockKeyhole}
+              className="mt-3"
+              onClick={() => setResetUser(restaurant.ownerId)}
+            >
+              Réinitialiser le mot de passe
+            </Button>
+          </div>
         )}
 
         <div>
@@ -480,6 +499,16 @@ const ManageRestaurantModal = ({ restaurant, onClose, onUpdate }) => {
           </div>
         )}
       </div>
+      {resetUser && (
+        <ResetPasswordModal
+          user={resetUser}
+          onClose={() => setResetUser(null)}
+          onSuccess={() => {
+            setResetUser(null);
+            alert('Mot de passe réinitialisé.');
+          }}
+        />
+      )}
     </Modal>
   );
 };

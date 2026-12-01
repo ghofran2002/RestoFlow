@@ -1,0 +1,21 @@
+unit: client-mobile
+side_effects:
+  - source_loc: "restoflow_client/lib/api/api_client.dart:29"
+    effect: "Adds the persisted bearer token to Dio requests."
+    must_preserve: true
+  - source_loc: "restoflow_client/lib/providers/cart_provider.dart:1"
+    effect: "Maintains the client cart state across checkout screens."
+    must_preserve: true
+branches:
+  - source_loc: "restoflow_client/lib/main.dart:42"
+    condition: "User is unauthenticated while opening a protected route."
+    behavior: "Redirects to login."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop
+  tx_boundary:
+    source_loc: "restoflow_client/lib/screens/cart/checkout_screen.dart:1"
+    scope: "Checkout requests are asynchronous HTTP operations."
+    isolation: "Not applicable."
+    must_preserve: true

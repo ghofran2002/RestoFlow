@@ -4,6 +4,7 @@ import {
   Store, Users, Truck, ShoppingBag,
   TrendingUp, DollarSign, Clock,
   Sparkles, Activity,
+  Percent,
 } from 'lucide-react';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis,
@@ -86,7 +87,7 @@ const Dashboard = () => {
           </div>
 
           <h1 className="text-4xl lg:text-5xl font-display font-bold mb-3">
-            Bonjour, {user?.name?.split(' ')[0] || 'Admin'} 👋
+            Bonjour {user?.name?.split(' ')[0] || 'Admin'}
           </h1>
           <p className="text-lg text-white/80 max-w-2xl mb-8">
             Voici un aperçu en temps réel de votre plateforme RestoFlow.
@@ -158,7 +159,7 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <StatCard icon={DollarSign} label="CA total" value={`${(stats?.totalRevenue || 0).toFixed(0)} DT`} color="emerald" delay={0.2} subtitle="Toutes périodes" />
         <StatCard icon={TrendingUp} label="CA ce mois" value={`${(stats?.monthRevenue || 0).toFixed(0)} DT`} color="amber" delay={0.25} subtitle={`${(stats?.todayRevenue || 0).toFixed(0)} DT aujourd'hui`} />
-        <StatCard icon={Clock} label="En attente" value={stats?.pendingOrders || 0} color="coral" delay={0.3} subtitle="À traiter" />
+        <StatCard icon={Percent} label="Commission admin" value={`${(stats?.commissionTotal || 0).toFixed(0)} DT`} color="violet" delay={0.3} subtitle={`${stats?.commissionRate || 12}% des commandes livrées`} />
       </div>
 
       {/* Charts */}

@@ -1,0 +1,15 @@
+unit: client-mobile
+bindings:
+  - type: route-declaration
+    name: "GoRouter route table"
+    source_loc: "restoflow_client/lib/main.dart:58"
+    target: "Flutter screens"
+    must_appear_in_target: true
+    notes: "Auth redirect protects non-auth routes."
+runtime_config:
+  - key: "ApiConstants.baseUrl"
+    source_loc: "restoflow_client/lib/utils/constants.dart:5"
+    source: code
+    default_value: "http://10.0.2.2:5000/api"
+    must_appear_in_target: true
+    notes: "Android emulator backend address."

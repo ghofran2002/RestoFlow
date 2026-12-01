@@ -347,9 +347,33 @@ const updateMyLivreurProfile = async (req, res, next) => {
   }
 };
 
+// PATCH /api/users/:id/password (admin uniquement)
+const resetPassword = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id).select('+password');
+    if (!user) {
+      const err = new Error('Utilisateur introuvable');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    user.password = req.body.password;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Mot de passe réinitialisé',
+    });
+  } catch (error) {
+    if (error.statusCode) res.status(error.statusCode);
+    next(error);
+  }
+};
+
 module.exports = {
   listLivreurs, createLivreur, updateLivreur, deleteLivreur,
   listClients, getClientDetails, blockClient, unblockClient,
   listAvailableLivreurs, // 🆕
   updateMyLivreurProfile, // 🆕
+  resetPassword,
 };

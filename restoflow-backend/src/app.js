@@ -16,6 +16,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const walletRoutes = require('./routes/walletRoutes');
 const promotionRoutes = require('./routes/promotionRoutes');
+const platformSettingRoutes = require('./routes/platformSettingRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -69,6 +70,7 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/wallet', walletRoutes);
+app.use('/api/settings', platformSettingRoutes);
 app.use('/api', promotionRoutes);
 
 // ─── 404 handler ────────────────────────────────────────────────

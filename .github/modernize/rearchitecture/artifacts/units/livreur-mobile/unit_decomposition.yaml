@@ -1,0 +1,7 @@
+unit: livreur-mobile
+commit: false
+candidate_splits:
+  - id: "restoflow_livreur/lib/screens/delivery/delivery_detail_screen.dart:1"
+    drivers: [execution_model_split, concern_split]
+    rationale: "Delivery status mutation and geolocation updates are separate asynchronous concerns."
+    source_slice: {file: restoflow_livreur/lib/screens/delivery/delivery_detail_screen.dart, lines: [1, 20]}

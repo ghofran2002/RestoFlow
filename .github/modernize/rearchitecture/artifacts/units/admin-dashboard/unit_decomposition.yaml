@@ -1,0 +1,7 @@
+unit: admin-dashboard
+commit: false
+candidate_splits:
+  - id: "admin-dashboard/src/pages/Analytics.jsx:1"
+    drivers: [concern_split]
+    rationale: "Analytics and operational management pages have distinct data-loading and change cadences."
+    source_slice: {file: admin-dashboard/src/pages/Analytics.jsx, lines: [1, 20]}

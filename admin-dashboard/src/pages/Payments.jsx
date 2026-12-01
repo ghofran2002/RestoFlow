@@ -3,11 +3,14 @@ import { motion } from 'framer-motion';
 import {
   Search, CreditCard, DollarSign, Filter,
   TrendingUp, Wallet, AlertCircle, Receipt,
+  Percent,
 } from 'lucide-react';
 import { paymentsApi } from '../api/payments';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import EmptyState from '../components/ui/EmptyState';
+import Input from '../components/ui/Input';
+import { settingsApi } from '../api/settings';
 
 const methodLabels = {
   cod: '💵 Cash à la livraison',
@@ -23,6 +26,9 @@ const Payments = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [methodFilter, setMethodFilter] = useState('');
+  const [commissionRate, setCommissionRate] = useState(12);
+  const [commissionDraft, setCommissionDraft] = useState('12');
+  const [savingCommission, setSavingCommission] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
@@ -38,6 +44,10 @@ const Payments = () => {
       ]);
       setPayments(paymentsRes.data.payments);
       setStats(statsRes.data.stats);
+      const settingsRes = await settingsApi.get();
+      const rate = settingsRes.data.settings.commissionRate;
+      setCommissionRate(rate);
+      setCommissionDraft(String(rate));
     } catch (err) {
       setError('Erreur de chargement');
     } finally {
@@ -46,6 +56,22 @@ const Payments = () => {
   };
 
   useEffect(() => { loadData(); }, []);
+
+  const handleSaveCommission = async (e) => {
+    e.preventDefault();
+    setSavingCommission(true);
+    setError('');
+    try {
+      const rate = Number(commissionDraft);
+      await settingsApi.updateCommission(rate);
+      setCommissionRate(rate);
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Erreur de mise à jour de la commission');
+    } finally {
+      setSavingCommission(false);
+    }
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -72,11 +98,16 @@ const Payments = () => {
 
       {/* KPIs */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-gradient-brand rounded-2xl p-6 text-white shadow-glow">
             <DollarSign size={28} className="mb-3 opacity-80" />
             <p className="text-4xl font-display font-bold">{stats.totalPaid?.toFixed(0) || 0} DT</p>
             <p className="text-sm text-white/70 mt-1">Total payé</p>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-violet-600 rounded-2xl p-6 text-white shadow-glow">
+            <Percent size={28} className="mb-3 opacity-80" />
+            <p className="text-4xl font-display font-bold">{stats.commissionTotal?.toFixed(0) || 0} DT</p>
+            <p className="text-sm text-white/70 mt-1">Commission admin ({commissionRate}%)</p>
           </motion.div>
           {stats.byMethod?.map((m, i) => (
             <motion.div
@@ -96,6 +127,29 @@ const Payments = () => {
           ))}
         </div>
       )}
+
+      <form
+        onSubmit={handleSaveCommission}
+        className="flex flex-wrap items-end gap-3 bg-white rounded-2xl p-5 border border-ink-100 shadow-card"
+      >
+        <Input
+          label="Commission globale"
+          type="number"
+          min="0"
+          max="100"
+          step="0.01"
+          value={commissionDraft}
+          onChange={(e) => setCommissionDraft(e.target.value)}
+          className="w-48"
+          required
+        />
+        <Button type="submit" icon={Percent} loading={savingCommission}>
+          Enregistrer
+        </Button>
+        <p className="text-sm text-ink-500 pb-2">
+          Appliquée aux commandes livrées
+        </p>
+      </form>
 
       {/* Filters */}
       <form onSubmit={handleSearch} className="flex flex-wrap gap-3">
@@ -149,6 +203,7 @@ const Payments = () => {
                 <th className="text-left px-6 py-3 text-xs font-bold uppercase text-ink-500">Client</th>
                 <th className="text-left px-6 py-3 text-xs font-bold uppercase text-ink-500">Restaurant</th>
                 <th className="text-left px-6 py-3 text-xs font-bold uppercase text-ink-500">Montant</th>
+                <th className="text-left px-6 py-3 text-xs font-bold uppercase text-ink-500">Commission</th>
                 <th className="text-left px-6 py-3 text-xs font-bold uppercase text-ink-500">Méthode</th>
                 <th className="text-left px-6 py-3 text-xs font-bold uppercase text-ink-500">Date</th>
                 <th className="text-left px-6 py-3 text-xs font-bold uppercase text-ink-500">Statut</th>
@@ -167,6 +222,16 @@ const Payments = () => {
                   <td className="px-6 py-4 text-sm">{p.restaurant?.name || '—'}</td>
                   <td className="px-6 py-4">
                     <span className="font-display font-bold text-brand-500 text-lg">{p.amount} DT</span>
+                  </td>
+                  <td className="px-6 py-4">
+                    {p.commissionAmount != null ? (
+                      <>
+                        <span className="font-display font-bold text-violet-600">{p.commissionAmount} DT</span>
+                        <p className="text-xs text-ink-400">{p.commissionRate}%</p>
+                      </>
+                    ) : (
+                      <span className="text-ink-400">—</span>
+                    )}
                   </td>
                   <td className="px-6 py-4 text-sm">{methodLabels[p.method] || p.method}</td>
                   <td className="px-6 py-4 text-sm text-ink-500">

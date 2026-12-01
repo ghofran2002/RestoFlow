@@ -76,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Bonjour 👋',
+                                'Hello',
                                 style: GoogleFonts.inter(
                                   fontSize: 13,
                                   color: AppTheme.grey,

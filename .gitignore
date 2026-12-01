@@ -1,0 +1,40 @@
+# Node.js
+node_modules/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build
+dist/
+build/
+
+# Flutter
+.dart_tool/
+build/
+ios/Pods/
+android/.gradle/
+android/local.properties
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Uploads (garder le dossier mais pas les images)
+restoflow-backend/uploads/*
+!restoflow-backend/uploads/.gitkeep
+
+# Scripts temporaires
+reset-livreurs.js
+sync-statuses.js

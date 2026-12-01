@@ -1,4 +1,5 @@
 const Order = require('../models/Order');
+const platformSettingService = require('../services/platformSettingService');
 
 // GET /api/payments
 const listPayments = async (req, res, next) => {
@@ -28,6 +29,8 @@ const listPayments = async (req, res, next) => {
       Order.countDocuments(query),
     ]);
 
+    const { commissionRate } = await platformSettingService.getCommissionSetting();
+
     // Transformer en objet "payment"
     const payments = orders.map((o) => ({
       _id: o._id,
@@ -38,6 +41,12 @@ const listPayments = async (req, res, next) => {
       method: o.paymentMethod || 'cod',
       status: o.paymentStatus,
       createdAt: o.createdAt,
+      commissionRate: o.commissionRate ?? (o.status === 'delivered' ? commissionRate : null),
+      commissionAmount:
+        o.commissionAmount ??
+        (o.status === 'delivered'
+          ? Number(((o.totalAmount * commissionRate) / 100).toFixed(2))
+          : null),
     }));
 
     res.status(200).json({
@@ -58,10 +67,29 @@ const listPayments = async (req, res, next) => {
 // GET /api/payments/stats
 const getPaymentStats = async (req, res, next) => {
   try {
+    const { commissionRate } = await platformSettingService.getCommissionSetting();
     const totalPaidAgg = await Order.aggregate([
       { $match: { paymentStatus: 'paid' } },
       { $group: { _id: null, total: { $sum: '$totalAmount' } } },
     ]);
+
+    const deliveredCommissionAgg = await Order.aggregate([
+      { $match: { status: 'delivered' } },
+      {
+        $project: {
+          effectiveCommission: {
+            $ifNull: [
+              '$commissionAmount',
+              { $multiply: ['$totalAmount', commissionRate / 100] },
+            ],
+          },
+        },
+      },
+      { $group: { _id: null, total: { $sum: '$effectiveCommission' } } },
+    ]);
+    const commissionTotal = Number(
+      (deliveredCommissionAgg[0]?.total || 0).toFixed(2)
+    );
 
     const byMethod = await Order.aggregate([
       { $match: { paymentStatus: 'paid' } },
@@ -91,6 +119,8 @@ const getPaymentStats = async (req, res, next) => {
           status: s._id || 'pending',
           count: s.count,
         })),
+        commissionRate,
+        commissionTotal,
       },
     });
   } catch (error) {

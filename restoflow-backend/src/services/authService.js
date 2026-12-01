@@ -34,7 +34,8 @@ const registerUser = async ({ name, email, password, phone }) => {
 };
 
 const loginUser = async ({ email, password }) => {
-  const user = await User.findOne({ email }).select('+password');
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail }).select('+password');
   if (!user) {
     const err = new Error('Invalid credentials');
     err.statusCode = 401;

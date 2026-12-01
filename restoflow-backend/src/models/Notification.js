@@ -15,6 +15,11 @@ const notificationSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    batchId: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: null,
+      index: true,
+    },
     title: {
       type: String,
       required: [true, 'Title is required'],

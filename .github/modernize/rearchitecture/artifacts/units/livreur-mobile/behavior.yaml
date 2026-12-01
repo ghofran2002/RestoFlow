@@ -1,0 +1,21 @@
+unit: livreur-mobile
+side_effects:
+  - source_loc: "restoflow_livreur/lib/api/api_client.dart:29"
+    effect: "Adds the persisted livreur bearer token to Dio requests."
+    must_preserve: true
+  - source_loc: "restoflow_livreur/lib/api/deliveries_api.dart:26"
+    effect: "Accepts a delivery through the backend API."
+    must_preserve: true
+branches:
+  - source_loc: "restoflow_livreur/lib/main.dart:32"
+    condition: "User is unauthenticated while opening a protected route."
+    behavior: "Redirects to login."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop
+  tx_boundary:
+    source_loc: "restoflow_livreur/lib/screens/delivery/delivery_detail_screen.dart:1"
+    scope: "Delivery updates are asynchronous HTTP operations."
+    isolation: "Not applicable."
+    must_preserve: true

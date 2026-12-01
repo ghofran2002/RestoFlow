@@ -244,27 +244,6 @@ const Login = () => {
             </motion.button>
           </form>
 
-          {/* Demo accounts */}
-          <div className="mt-8 p-5 rounded-2xl bg-cream-50 border border-cream-200">
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
-              🔐 Comptes de démonstration
-            </p>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Owner Chez Ali</span>
-                <code className="text-xs bg-white px-2 py-1 rounded border border-cream-300 text-primary-700">
-                  owner.chezali@restoflow.com
-                </code>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Mot de passe</span>
-                <code className="text-xs bg-white px-2 py-1 rounded border border-cream-300 text-primary-700">
-                  owner1234
-                </code>
-              </div>
-            </div>
-          </div>
-
           {/* Footer */}
           <p className="mt-8 text-center text-sm text-gray-500">
             En vous connectant, vous acceptez nos conditions d'utilisation.

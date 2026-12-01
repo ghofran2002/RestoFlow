@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Search, Users, Mail, Phone, ShoppingBag,
-  UserX, UserCheck, Eye, AlertCircle, Ban,
+  UserX, UserCheck, Eye, AlertCircle, Ban, LockKeyhole,
 } from 'lucide-react';
 import { clientsApi } from '../api/clients';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
 import Badge from '../components/ui/Badge';
 import EmptyState from '../components/ui/EmptyState';
+import ResetPasswordModal from '../components/ResetPasswordModal';
 
 const Clients = () => {
   const [clients, setClients] = useState([]);
@@ -18,6 +19,7 @@ const Clients = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [selectedClient, setSelectedClient] = useState(null);
+  const [resetUser, setResetUser] = useState(null);
 
   const loadClients = async () => {
     setLoading(true);
@@ -174,6 +176,13 @@ const Clients = () => {
                     <UserCheck size={12} /> Débloquer
                   </button>
                 )}
+                <button
+                  onClick={() => setResetUser(c)}
+                  className="p-2 rounded-lg bg-ink-50 text-ink-600 hover:bg-ink-100 text-xs font-semibold transition-colors"
+                  title="Réinitialiser le mot de passe"
+                >
+                  <LockKeyhole size={14} />
+                </button>
               </div>
             </motion.div>
           ))}
@@ -182,6 +191,16 @@ const Clients = () => {
 
       {selectedClient && (
         <ClientDetailsModal client={selectedClient} onClose={() => setSelectedClient(null)} />
+      )}
+      {resetUser && (
+        <ResetPasswordModal
+          user={resetUser}
+          onClose={() => setResetUser(null)}
+          onSuccess={() => {
+            setResetUser(null);
+            alert('Mot de passe réinitialisé.');
+          }}
+        />
       )}
     </div>
   );

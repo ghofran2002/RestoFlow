@@ -192,11 +192,10 @@ const Menu = () => {
           Tout
         </button>
         {categories.map((cat) => (
-          <motion.button
+          <motion.div
             key={cat._id}
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.98 }}
-            onClick={() => setSelectedCategory(cat._id)}
             className={`
               group flex-shrink-0 px-5 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center gap-2
               ${selectedCategory === cat._id
@@ -205,11 +204,17 @@ const Menu = () => {
               }
             `}
           >
-            {cat.name}
+            <button
+              type="button"
+              onClick={() => setSelectedCategory(cat._id)}
+              className="flex-1"
+            >
+              {cat.name}
+            </button>
             {selectedCategory === cat._id && (
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
+                type="button"
+                onClick={() => {
                   handleDeleteCategory(cat);
                 }}
                 className="opacity-0 group-hover:opacity-100 transition-opacity"
@@ -217,7 +222,7 @@ const Menu = () => {
                 <X size={14} />
               </button>
             )}
-          </motion.button>
+          </motion.div>
         ))}
       </div>
 
@@ -259,9 +264,7 @@ const Menu = () => {
                 {/* Image */}
                 <div className="relative h-48 bg-gradient-to-br from-cream-100 to-cream-200 overflow-hidden">
                   {product.image ? (
-                    <img
-                      src={product.image}
-                      alt={product.name}
+                    <img src={product.image?.startsWith('/uploads')? `http://localhost:5000${product.image}`: product.image} alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (

@@ -5,6 +5,7 @@ const Order = require('../models/Order');
 const Delivery = require('../models/Delivery');
 const Product = require('../models/Product');
 const { ROLES, ORDER_STATUS } = require('../utils/constants');
+const platformSettingService = require('./platformSettingService');
 
 // ─── Helpers de dates ────────────────────────────────────────────
 const startOfDay = (date = new Date()) => {
@@ -42,6 +43,24 @@ const getPeriodStart = (period) => {
     case 'year': return startOfYear();
     default: return null;
   }
+};
+
+const getCommissionTotal = async (match, commissionRate) => {
+  const result = await Order.aggregate([
+    { $match: match },
+    {
+      $project: {
+        effectiveCommission: {
+          $ifNull: [
+            '$commissionAmount',
+            { $multiply: ['$totalAmount', commissionRate / 100] },
+          ],
+        },
+      },
+    },
+    { $group: { _id: null, total: { $sum: '$effectiveCommission' } } },
+  ]);
+  return Number((result[0]?.total || 0).toFixed(2));
 };
 
 // ─── KPIs globaux pour le Dashboard ──────────────────────────────
@@ -105,6 +124,24 @@ const getDashboardStats = async ({ period = 'all' } = {}) => {
   ]);
   const yearRevenue = yearRevenueAgg[0]?.total || 0;
 
+  const { commissionRate } = await platformSettingService.getCommissionSetting();
+  const commissionTotal = await getCommissionTotal(
+    { ...orderMatch, status: ORDER_STATUS.DELIVERED },
+    commissionRate
+  );
+  const todayCommission = await getCommissionTotal(
+    { status: ORDER_STATUS.DELIVERED, createdAt: { $gte: startOfDay() } },
+    commissionRate
+  );
+  const monthCommission = await getCommissionTotal(
+    { status: ORDER_STATUS.DELIVERED, createdAt: { $gte: startOfMonth() } },
+    commissionRate
+  );
+  const yearCommission = await getCommissionTotal(
+    { status: ORDER_STATUS.DELIVERED, createdAt: { $gte: startOfYear() } },
+    commissionRate
+  );
+
   return {
     totalClients,
     totalLivreurs,
@@ -117,6 +154,11 @@ const getDashboardStats = async ({ period = 'all' } = {}) => {
     todayRevenue,
     monthRevenue,
     yearRevenue,
+    commissionRate,
+    commissionTotal,
+    todayCommission,
+    monthCommission,
+    yearCommission,
   };
 };
 

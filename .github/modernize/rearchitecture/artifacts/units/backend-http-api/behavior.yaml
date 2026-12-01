@@ -1,0 +1,26 @@
+unit: backend-http-api
+side_effects:
+  - source_loc: "restoflow-backend/src/app.js:58"
+    effect: "Serves uploaded media from the uploads directory."
+    must_preserve: true
+  - source_loc: "restoflow-backend/src/middleware/auth.js:22"
+    effect: "Loads the active authenticated user for protected requests."
+    must_preserve: true
+branches:
+  - source_loc: "restoflow-backend/src/middleware/role.js:10"
+    condition: "Authenticated user's role is not allowed."
+    behavior: "Returns HTTP 403 with a role access error."
+    must_preserve: true
+error_paths:
+  - source_loc: "restoflow-backend/src/middleware/errorHandler.js:7"
+    trigger: "Controller or persistence error."
+    outcome: "Returns a JSON error envelope."
+    contract: "HTTP error status with success=false and message."
+    must_preserve: true
+concurrency:
+  model: async
+  tx_boundary:
+    source_loc: "restoflow-backend/src/services/orderService.js:1"
+    scope: "Service workflows perform asynchronous database and external side effects."
+    isolation: "Not explicitly configured in the inspected entrypoint."
+    must_preserve: true

@@ -1,0 +1,39 @@
+user_intent:
+  raw_request: "Analyze, clean, correct and improve the existing Globo project without changing its design or breaking features."
+  inferred_acceptance:
+    - "Existing applications keep their current routes and API contracts."
+    - "Validated syntax, builds and focused tests pass."
+    - "Security-sensitive corrections do not alter legitimate role workflows."
+  cleanup_required: false
+strategy: phased
+runtime_reachable:
+  - restoflow-backend/server.js
+  - admin-dashboard/src/main.jsx
+  - restaurant-dashboard/src/main.jsx
+  - restoflow_client/lib/main.dart
+  - restoflow_livreur/lib/main.dart
+must_rewrite:
+  - path: restoflow-backend/src/services/authService.js
+    reason: "Public registration must not accept privileged roles."
+  - path: admin-dashboard/src/components/Header.jsx
+    reason: "Unused imported symbol caused the lint gate to fail."
+  - path: restaurant-dashboard/src/components/Header.jsx
+    reason: "Unused imported symbol caused the lint gate to fail."
+  - path: restoflow_client/lib/main.dart
+    reason: "Router must refresh after authentication state changes."
+  - path: restoflow_livreur/lib/main.dart
+    reason: "Router must refresh after authentication state changes."
+  - path: restoflow_livreur/test/widget_test.dart
+    reason: "Generated test referenced a non-existent MyApp class."
+copy_as_is:
+  - restoflow-backend/src/models
+  - restoflow-backend/src/controllers
+  - admin-dashboard/src/pages
+  - restaurant-dashboard/src/pages
+  - restoflow_client/lib/screens
+  - restoflow_livreur/lib/screens
+legacy_allowed_to_remain: []
+defer_cleanup:
+  - "Remove remaining non-blocking lint warnings incrementally after extracting shared data-loading hooks."
+full_rewrite_reason: null
+implementation_rule: "Use must_rewrite as the bounded correction scope; source anchors are evidence, not automatic rewrite targets."

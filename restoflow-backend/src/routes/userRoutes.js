@@ -3,7 +3,7 @@ const { body, param } = require('express-validator');
 const {
   listLivreurs, createLivreur, updateLivreur, deleteLivreur,
   listClients, getClientDetails, blockClient, unblockClient,
-  listAvailableLivreurs,  updateMyLivreurProfile,
+  listAvailableLivreurs, updateMyLivreurProfile, resetPassword,
 } = require('../controllers/userController');
 const { protect } = require('../middleware/auth');
 const { authorize } = require('../middleware/role');
@@ -28,6 +28,17 @@ router.patch(
 );
 // Routes admin uniquement (à partir d'ici)
 router.use(authorize(ROLES.ADMIN));
+
+// Réinitialiser le mot de passe d'un compte depuis l'administration
+router.patch(
+  '/:id/password',
+  [
+    param('id').isMongoId().withMessage('Identifiant utilisateur invalide'),
+    body('password').isLength({ min: 6 }).withMessage('Mot de passe min 6 caractères'),
+  ],
+  validate,
+  resetPassword
+);
 
 // Livreurs
 router.get('/livreurs', listLivreurs);

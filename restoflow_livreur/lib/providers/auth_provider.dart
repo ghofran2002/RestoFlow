@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../api/api_client.dart';
@@ -125,12 +126,43 @@ class AuthProvider extends ChangeNotifier {
 }
 
   String _extractError(dynamic e) {
-    if (e is Exception) {
-      final str = e.toString();
-      if (str.contains('DioException')) {
-        return 'Erreur de connexion au serveur';
+    if (e is DioException) {
+      if (e.response?.data is Map) {
+        final data = Map<String, dynamic>.from(
+          e.response!.data as Map,
+        );
+        if (data['message'] != null) {
+          final message = data['message'].toString();
+          if (data['errors'] is List) {
+            final errors = List<dynamic>.from(data['errors'] as List);
+            final validationMessages = errors
+                .map((error) => error is Map
+                    ? error['message']?.toString() ?? error.toString()
+                    : error.toString())
+                .join('\n');
+            return validationMessages.isNotEmpty
+                ? '$message\n$validationMessages'
+                : message;
+          }
+          return message;
+        }
       }
-      return str.replaceAll('Exception: ', '');
+
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        return 'Le serveur met trop de temps à répondre. Réessayez.';
+      }
+      if (e.type == DioExceptionType.connectionError) {
+        return 'Impossible de se connecter au serveur. Vérifiez votre connexion.';
+      }
+      if (e.response?.statusCode != null) {
+        return 'Erreur serveur (${e.response!.statusCode})';
+      }
+    }
+
+    if (e is Exception) {
+      return e.toString().replaceAll('Exception: ', '');
     }
     return 'Une erreur est survenue';
   }

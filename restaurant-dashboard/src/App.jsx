@@ -1,4 +1,7 @@
+
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Menu from './pages/Menu';
@@ -12,6 +15,22 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 
 const App = () => {
+
+  useEffect(() => {
+    const updateTitle = () => {
+      const restaurantName =
+        localStorage.getItem('restaurantName') || 'Restaurant';
+
+      document.title = restaurantName;
+    };
+
+    updateTitle();
+
+    window.addEventListener('storage', updateTitle);
+
+    return () => window.removeEventListener('storage', updateTitle);
+  }, []);
+
   return (
     <Routes>
       <Route path="/login" element={<Login />} />

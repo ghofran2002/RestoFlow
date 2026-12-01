@@ -1,0 +1,28 @@
+flowchart TD
+    Start([Début]) --> Login{Client authentifié ?}
+    Login -- Non --> LoginScreen[Connexion / inscription]
+    LoginScreen --> Login
+    Login -- Oui --> Cart[Composer panier mono-restaurant]
+    Cart --> Address[Saisir rue, ville et téléphone du profil]
+    Address --> Validate[API valide téléphone et payload]
+    Validate --> Restaurant{Restaurant trouvé, actif et portefeuille positif ?}
+    Restaurant -- Non --> Reject[Refuser la commande et retourner une erreur]
+    Restaurant -- Oui --> Products{Articles valides, disponibles et du restaurant ?}
+    Products -- Non --> Reject
+    Products -- Oui --> Snapshot[Calculer sous-total depuis les prix serveur]
+    Snapshot --> Create[Créer commande pending avec lignes snapshot]
+    Create --> Accepted{Exploitant accepte ?}
+    Accepted -- Non --> FinalReject[Refus ou annulation selon statut]
+    Accepted -- Oui --> Debit[Débiter un point et enregistrer le mouvement]
+    Debit --> Delivery[Créer livraison disponible]
+    Delivery --> Prepare[Progression préparation et statut]
+    Prepare --> Driver[Un livreur accepte la livraison]
+    Driver --> Pickup[Passer à picked_up et commande in_delivery]
+    Pickup --> Complete[Passer livraison et commande à delivered]
+    Complete --> Payment[Marquer paymentStatus paid et calculer commission]
+    Payment --> End([Fin])
+    Reject --> End
+    FinalReject --> End
+    NoteA["Limites observées : frais et promotions non inclus; confirmation de paiement absente; annulation après débit sans compensation."]:::note
+    Snapshot -.-> NoteA
+    classDef note fill:#fff4cc,stroke:#b58900,color:#333

@@ -1,0 +1,27 @@
+unit: backend-http-api
+bindings:
+  - type: route-declaration
+    name: "Express app.use('/api/*')"
+    source_loc: "restoflow-backend/src/app.js:61"
+    target: "Express application"
+    must_appear_in_target: true
+    notes: "Routes are grouped by domain router."
+  - type: filter
+    name: "protect and authorize middleware"
+    source_loc: "restoflow-backend/src/middleware/auth.js:5"
+    target: "Protected API routes"
+    must_appear_in_target: true
+    notes: "JWT authentication and role checks are separate middleware."
+runtime_config:
+  - key: "MONGO_URI"
+    source_loc: "restoflow-backend/src/config/db.js:5"
+    source: env
+    default_value: ""
+    must_appear_in_target: true
+    notes: "MongoDB connection string."
+  - key: "JWT_SECRET"
+    source_loc: "restoflow-backend/src/utils/jwt.js:4"
+    source: env
+    default_value: ""
+    must_appear_in_target: true
+    notes: "JWT signing secret."

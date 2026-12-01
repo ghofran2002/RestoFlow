@@ -1,0 +1,37 @@
+sequenceDiagram
+    actor Driver as Livreur
+    participant App as App Flutter Livreur
+    participant API as API Express
+    participant Service as DeliveryService
+    participant DB as MongoDB / Mongoose
+    actor Client
+    participant ClientApp as App Flutter Client
+
+    Driver->>App: Ouvrir les livraisons disponibles
+    App->>API: GET /api/deliveries/available
+    API->>Service: listAvailableDeliveries()
+    Service->>DB: Lire les livraisons available
+    DB-->>Service: Liste des missions
+    Service-->>API: Résultats paginés
+    API-->>App: 200 + missions
+    Driver->>App: Accepter une mission
+    App->>API: POST /api/deliveries/:id/accept
+    API->>Service: acceptDelivery(id, livreurId)
+    Service->>DB: findOneAndUpdate si status=available
+    DB-->>Service: Mission acceptée ou conflit
+    Service-->>API: Livraison acceptée
+    API-->>App: 200 + livraison
+    loop Tant que l'écran de détail reste ouvert
+        App->>API: PATCH /api/deliveries/:id/position (lat, lng)
+        API->>Service: Vérifier l'affectation et enregistrer position
+        Service->>DB: Écrire currentPosition et updatedAt
+    end
+    Driver->>App: Signaler picked_up puis delivered
+    App->>API: PATCH /api/deliveries/:id/status
+    API->>Service: updateDeliveryStatus(...)
+    Service->>DB: Mettre à jour livraison et commande
+    Service-->>API: Livraison mise à jour
+    API-->>App: 200 + statut
+    ClientApp->>API: GET /api/orders/:id (polling périodique)
+    API-->>ClientApp: Commande et statut
+    Note over Client,ClientApp: L'API identifiée ne fournit pas de lecture de position au client.

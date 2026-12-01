@@ -41,6 +41,8 @@ const orderSchema = new mongoose.Schema(
     },
     subtotal: { type: Number, required: true, min: 0 },
     totalAmount: { type: Number, required: true, min: 0 },
+    commissionRate: { type: Number, default: null, min: 0, max: 100 },
+    commissionAmount: { type: Number, default: null, min: 0 },
     deliveryAddress: {
       street: { type: String, required: true },
       city: { type: String, required: true },

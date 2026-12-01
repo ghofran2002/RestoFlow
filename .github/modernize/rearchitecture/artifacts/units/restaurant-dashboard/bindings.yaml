@@ -1,0 +1,15 @@
+unit: restaurant-dashboard
+bindings:
+  - type: route-declaration
+    name: "React Router routes"
+    source_loc: "restaurant-dashboard/src/App.jsx:14"
+    target: "Restaurant page components"
+    must_appear_in_target: true
+    notes: "Protected routes are wrapped by ProtectedRoute and Layout."
+runtime_config:
+  - key: "VITE_API_URL"
+    source_loc: "restaurant-dashboard/src/api/client.js:3"
+    source: env
+    default_value: "http://localhost:5000/api"
+    must_appear_in_target: true
+    notes: "Backend API base URL."

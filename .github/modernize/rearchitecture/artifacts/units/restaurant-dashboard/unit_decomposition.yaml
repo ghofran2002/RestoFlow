@@ -1,0 +1,7 @@
+unit: restaurant-dashboard
+commit: false
+candidate_splits:
+  - id: "restaurant-dashboard/src/pages/Menu.jsx:1"
+    drivers: [concern_split, data_ownership_split]
+    rationale: "Menu editing and order operations are separate workflows with different persistence contracts."
+    source_slice: {file: restaurant-dashboard/src/pages/Menu.jsx, lines: [1, 20]}

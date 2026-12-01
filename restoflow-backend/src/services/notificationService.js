@@ -1,5 +1,6 @@
 const Notification = require('../models/Notification');
 const User = require('../models/User');
+const mongoose = require('mongoose');
 const { ROLES } = require('../utils/constants');
 
 // Envoyer une notification
@@ -13,9 +14,11 @@ const sendNotification = async ({ recipientRole, recipientId, title, message, au
   if (recipientRole === 'all') {
     // Envoyer à TOUS les utilisateurs
     const users = await User.find({ isActive: true }).select('_id role');
+    const batchId = new mongoose.Types.ObjectId();
     const notifications = users.map((u) => ({
       recipientId: u._id,
-      recipientRole: u.role,
+      recipientRole,
+      batchId,
       title,
       message,
       authorId,
@@ -44,9 +47,11 @@ const sendNotification = async ({ recipientRole, recipientId, title, message, au
 
   // Tous les utilisateurs d'un rôle spécifique
   const users = await User.find({ role: recipientRole, isActive: true }).select('_id');
+  const batchId = new mongoose.Types.ObjectId();
   const notifications = users.map((u) => ({
     recipientId: u._id,
     recipientRole,
+    batchId,
     title,
     message,
     authorId,
@@ -59,15 +64,35 @@ const sendNotification = async ({ recipientRole, recipientId, title, message, au
 const listNotifications = async ({ page = 1, limit = 20 } = {}) => {
   const skip = (Number(page) - 1) * Number(limit);
 
-  const [items, total] = await Promise.all([
-    Notification.find()
-      .populate('authorId', 'name email')
-      .populate('recipientId', 'name email role')
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(Number(limit)),
-    Notification.countDocuments(),
+  const [groups, countResult] = await Promise.all([
+    Notification.aggregate([
+      { $sort: { createdAt: -1 } },
+      {
+        $group: {
+          _id: { $ifNull: ['$batchId', '$_id'] },
+          notification: { $first: '$$ROOT' },
+        },
+      },
+      { $sort: { 'notification.createdAt': -1 } },
+      { $skip: skip },
+      { $limit: Number(limit) },
+    ]),
+    Notification.aggregate([
+      { $group: { _id: { $ifNull: ['$batchId', '$_id'] } } },
+      { $count: 'total' },
+    ]),
   ]);
+  const notificationIds = groups.map(({ notification }) => notification._id);
+  const populatedNotifications = await Notification.find({ _id: { $in: notificationIds } })
+    .populate('authorId', 'name email')
+    .populate('recipientId', 'name email role');
+  const notificationsById = new Map(
+    populatedNotifications.map((notification) => [notification.id, notification])
+  );
+  const items = groups
+    .map(({ notification }) => notificationsById.get(String(notification._id)))
+    .filter(Boolean);
+  const total = countResult[0]?.total || 0;
 
   return {
     items,

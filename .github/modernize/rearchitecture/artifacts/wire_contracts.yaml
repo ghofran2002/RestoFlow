@@ -1,0 +1,33 @@
+contracts:
+  - name: "Backend JSON API"
+    unit: backend-http-api
+    type: rest
+    stability: frozen
+    source_loc: "restoflow-backend/src/app.js:61"
+    contract:
+      method: "HTTP methods declared by Express routers"
+      path: "/api/{auth,restaurants,orders,deliveries,stats,users,payments,notifications,upload,wallet}"
+      request: "JSON or multipart requests validated by route middleware"
+      response: "JSON envelope with success and resource-specific fields"
+      error: "JSON success=false with HTTP status"
+      auth: "Bearer JWT for protected routes; role middleware for privileged routes"
+    target_contract:
+      method: "Preserve existing HTTP method/path/request/response shapes"
+      notes: "Consumers use the same paths from Axios and Dio clients."
+    semantic_divergence: []
+  - name: "Uploaded media"
+    unit: backend-http-api
+    type: file
+    stability: must_preserve
+    source_loc: "restoflow-backend/src/app.js:58"
+    contract:
+      method: "GET"
+      path: "/uploads/{filename}"
+      request: "No request body"
+      response: "Static image bytes"
+      error: "404 when the file is absent"
+      auth: "Public static resource"
+    target_contract:
+      method: "GET /uploads/{filename}"
+      notes: "Keep the existing upload URL base used by image helpers."
+    semantic_divergence: []

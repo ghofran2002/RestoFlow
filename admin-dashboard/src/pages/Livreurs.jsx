@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   Plus, Search, Truck, Phone, Mail, Bike,
   Car, Footprints, Edit2, Trash2, CheckCircle, XCircle, MapPin,
+  LockKeyhole,
 } from 'lucide-react';
 import { usersApi } from '../api/users';
 import Button from '../components/ui/Button';
@@ -10,6 +11,7 @@ import Modal from '../components/ui/Modal';
 import Badge from '../components/ui/Badge';
 import Input from '../components/ui/Input';
 import EmptyState from '../components/ui/EmptyState';
+import ResetPasswordModal from '../components/ResetPasswordModal';
 
 const vehicleIcons = {
   moto: Bike,
@@ -30,6 +32,7 @@ const Livreurs = () => {
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [resetUser, setResetUser] = useState(null);
 
   const loadLivreurs = async () => {
     setLoading(true);
@@ -163,6 +166,13 @@ const Livreurs = () => {
                   >
                     <Trash2 size={12} />
                   </button>
+                  <button
+                    onClick={() => setResetUser(l)}
+                    className="py-2 px-3 rounded-lg bg-ink-50 text-ink-600 hover:bg-ink-100 transition-colors"
+                    title="Réinitialiser le mot de passe"
+                  >
+                    <LockKeyhole size={12} />
+                  </button>
                 </div>
               </motion.div>
             );
@@ -175,6 +185,16 @@ const Livreurs = () => {
           livreur={editing}
           onClose={() => { setShowModal(false); setEditing(null); }}
           onSuccess={() => { setShowModal(false); setEditing(null); loadLivreurs(); }}
+        />
+      )}
+      {resetUser && (
+        <ResetPasswordModal
+          user={resetUser}
+          onClose={() => setResetUser(null)}
+          onSuccess={() => {
+            setResetUser(null);
+            alert('Mot de passe réinitialisé.');
+          }}
         />
       )}
     </div>

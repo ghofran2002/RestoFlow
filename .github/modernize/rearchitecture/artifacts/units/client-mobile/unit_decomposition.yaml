@@ -1,0 +1,7 @@
+unit: client-mobile
+commit: false
+candidate_splits:
+  - id: "restoflow_client/lib/screens/cart/checkout_screen.dart:1"
+    drivers: [lifecycle_split, concern_split]
+    rationale: "Cart editing and checkout submission have separate lifecycle and error-handling behavior."
+    source_slice: {file: restoflow_client/lib/screens/cart/checkout_screen.dart, lines: [1, 20]}

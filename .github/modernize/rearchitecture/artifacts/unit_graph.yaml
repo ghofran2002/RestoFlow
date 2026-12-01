@@ -1,0 +1,68 @@
+units:
+  - name: backend-http-api
+    trigger: api
+    trigger_detail: "Express routes mounted below /api"
+    source_anchors:
+      - path: restoflow-backend/server.js
+        line: 1
+      - path: restoflow-backend/src/app.js
+        line: 1
+    exported_signature:
+      - method: "HTTP JSON API /api/*"
+        source_loc: "restoflow-backend/src/app.js:61"
+        stability: frozen
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs: []
+  - name: admin-dashboard
+    trigger: page
+    trigger_detail: "React routes /, /analytics, /restaurants, /clients, /livreurs, /orders, /points, /payments, /notifications, /wallet-requests"
+    source_anchors:
+      - path: admin-dashboard/src/main.jsx
+        line: 1
+      - path: admin-dashboard/src/App.jsx
+        line: 1
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: backend-http-api
+        via: "Axios API client"
+    shared_refs: []
+  - name: restaurant-dashboard
+    trigger: page
+    trigger_detail: "React routes /, /menu, /orders, /clients, /profile, /wallet, /promotions, /notifications"
+    source_anchors:
+      - path: restaurant-dashboard/src/main.jsx
+        line: 1
+      - path: restaurant-dashboard/src/App.jsx
+        line: 1
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: backend-http-api
+        via: "Axios API client"
+    shared_refs: []
+  - name: client-mobile
+    trigger: page
+    trigger_detail: "Flutter GoRouter routes for authentication, restaurants, cart, checkout and orders"
+    source_anchors:
+      - path: restoflow_client/lib/main.dart
+        line: 21
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: backend-http-api
+        via: "Dio API client"
+    shared_refs: []
+  - name: livreur-mobile
+    trigger: page
+    trigger_detail: "Flutter GoRouter routes for authentication, deliveries and profile"
+    source_anchors:
+      - path: restoflow_livreur/lib/main.dart
+        line: 13
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: backend-http-api
+        via: "Dio API client"
+    shared_refs: []

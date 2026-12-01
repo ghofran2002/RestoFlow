@@ -273,7 +273,7 @@ class CartScreen extends StatelessWidget {
                             onPressed: () {
                               final auth = context.read<AuthProvider>();
                               final phone = auth.user?.phone;
-                                 if (phone == null || phone.trim().length < 6) {
+                              if (phone == null || phone.trim().length < 6) {
                                 showDialog(
                                   context: context,
                                   builder: (ctx) => AlertDialog(
@@ -293,12 +293,20 @@ class CartScreen extends StatelessWidget {
                                           Navigator.pop(ctx);
                                           context.go('/edit-profile');
                                         },
-                                        style:TextButton.styleFrom(
+                                        style: TextButton.styleFrom(
                                           backgroundColor: AppTheme.primary,
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 20,
+                                            vertical: 14,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              24,
+                                            ),
+                                          ),
                                         ),
-                                        child: const Text('Mettre à jour',
-                                            style:
-                                                TextStyle(color: AppTheme.primary)),
+                                        child: const Text('Mettre à jour'),
                                       ),
                                     ],
                                   ),

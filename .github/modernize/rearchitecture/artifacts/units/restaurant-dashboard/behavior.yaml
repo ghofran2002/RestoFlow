@@ -1,0 +1,21 @@
+unit: restaurant-dashboard
+side_effects:
+  - source_loc: "restaurant-dashboard/src/context/AuthContext.jsx:43"
+    effect: "Stores the restaurant-admin session in browser localStorage."
+    must_preserve: true
+  - source_loc: "restaurant-dashboard/src/api/client.js:21"
+    effect: "Clears the session and redirects after HTTP 401."
+    must_preserve: true
+branches:
+  - source_loc: "restaurant-dashboard/src/context/AuthContext.jsx:21"
+    condition: "Stored session role is not restaurant_admin."
+    behavior: "Removes the stored session."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop
+  tx_boundary:
+    source_loc: "restaurant-dashboard/src/pages/Orders.jsx:1"
+    scope: "No client-side database transaction."
+    isolation: "Not applicable."
+    must_preserve: true

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo.jpg';
 
 const Login = () => {
   const { login } = useAuth();
@@ -60,7 +60,7 @@ const Login = () => {
           <div className="inline-flex items-center justify-center p-4 bg-white rounded-3xl shadow-xl shadow-slate-200/60 mb-5">
             <img
               src={logo}
-              alt="GLOBO Logo"
+              alt="RestoFlow Logo"
               className="h-20 w-auto object-contain"
             />
           </div>

@@ -1,0 +1,65 @@
+flowchart LR
+    Admin([Administrateur])
+    Owner([Exploitant de restaurant])
+    Client([Client])
+    Driver([Livreur])
+
+    subgraph RF["Système RestoFlow"]
+        Auth([Se connecter])
+        Restaurant([Gérer les restaurants])
+        Accounts([Gérer clients et livreurs])
+        GlobalStats([Consulter statistiques globales])
+        Points([Créditer et consulter les points])
+        Recharge([Traiter les demandes de recharge])
+        Commission([Configurer la commission])
+        Broadcast([Envoyer des notifications])
+        Menu([Gérer catégories et produits])
+        Orders([Consulter et faire progresser les commandes])
+        Assign([Affecter un livreur])
+        Profile([Gérer le profil restaurant])
+        Promo([Gérer les promotions])
+        RestaurantStats([Consulter ventes et clients du restaurant])
+        Request([Demander une recharge])
+        Browse([Consulter restaurants et menus])
+        Cart([Créer une commande])
+        Track([Consulter le statut de commande])
+        History([Consulter commandes et notifications])
+        DriverProfile([Gérer profil et disponibilité])
+        Accept([Consulter et accepter une livraison])
+        Progress([Mettre à jour la livraison])
+        Position([Partager une position GPS])
+    end
+
+    Admin --> Auth
+    Admin --> Restaurant
+    Admin --> Accounts
+    Admin --> GlobalStats
+    Admin --> Points
+    Admin --> Recharge
+    Admin --> Commission
+    Admin --> Broadcast
+    Admin --> Orders
+
+    Owner --> Auth
+    Owner --> Menu
+    Owner --> Orders
+    Owner --> Assign
+    Owner --> Profile
+    Owner --> Promo
+    Owner --> RestaurantStats
+    Owner --> Request
+    Owner --> History
+
+    Client --> Auth
+    Client --> Browse
+    Client --> Cart
+    Client --> Track
+    Client --> History
+
+    Driver --> Auth
+    Driver --> DriverProfile
+    Driver --> Accept
+    Driver --> Progress
+    Driver --> Position
+
+    Track -. "statut seulement; position client non exposée" .-> Progress

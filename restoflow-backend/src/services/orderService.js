@@ -3,6 +3,7 @@ const Product = require('../models/Product');
 const Restaurant = require('../models/Restaurant');
 const Delivery = require('../models/Delivery');
 const pointService = require('./pointService');
+const platformSettingService = require('./platformSettingService');
 const {
   ORDER_STATUS,
   DELIVERY_STATUS,
@@ -300,6 +301,13 @@ const updateOrderStatus = async (orderId, newStatus, requester, note) => {
   }
 
   order.status = newStatus;
+  if (newStatus === ORDER_STATUS.DELIVERED) {
+    const { commissionRate } = await platformSettingService.getCommissionSetting();
+    order.commissionRate = commissionRate;
+    order.commissionAmount = Number(
+      ((order.totalAmount * commissionRate) / 100).toFixed(2)
+    );
+  }
   order.statusHistory.push({
     status: newStatus,
     by: requester._id,

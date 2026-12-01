@@ -4,6 +4,7 @@ const {
   ORDER_STATUS,
   DELIVERY_STATUS,
 } = require('../utils/constants');
+const platformSettingService = require('./platformSettingService');
 
 // ─── List available deliveries (livreurs see open jobs) ──────────
 const listAvailableDeliveries = async ({ page = 1, limit = 20 }) => {
@@ -120,10 +121,22 @@ const updateDeliveryStatus = async (deliveryId, newStatus, livreurId) => {
 
   if (newStatus === DELIVERY_STATUS.DELIVERED) {
     delivery.deliveredAt = new Date();
+    const order = await Order.findById(delivery.orderId);
+    if (!order) {
+      const err = new Error('Commande introuvable');
+      err.statusCode = 404;
+      throw err;
+    }
+    const { commissionRate } = await platformSettingService.getCommissionSetting();
+    const commissionAmount = Number(
+      ((order.totalAmount * commissionRate) / 100).toFixed(2)
+    );
     // Mark the order as delivered
     await Order.findByIdAndUpdate(delivery.orderId, {
       status: ORDER_STATUS.DELIVERED,
       paymentStatus: 'paid', // simplified — real payment flow later
+      commissionRate,
+      commissionAmount,
       $push: {
         statusHistory: {
           status: ORDER_STATUS.DELIVERED,

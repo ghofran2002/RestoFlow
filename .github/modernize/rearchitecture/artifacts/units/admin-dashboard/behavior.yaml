@@ -1,0 +1,21 @@
+unit: admin-dashboard
+side_effects:
+  - source_loc: "admin-dashboard/src/context/AuthContext.jsx:20"
+    effect: "Stores the authenticated session in browser localStorage."
+    must_preserve: true
+  - source_loc: "admin-dashboard/src/api/client.js:21"
+    effect: "Clears the session and redirects after HTTP 401."
+    must_preserve: true
+branches:
+  - source_loc: "admin-dashboard/src/components/ProtectedRoute.jsx:24"
+    condition: "Authenticated user is not an admin."
+    behavior: "Renders an access denied screen."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop
+  tx_boundary:
+    source_loc: "admin-dashboard/src/pages/Orders.jsx:1"
+    scope: "No client-side database transaction."
+    isolation: "Not applicable."
+    must_preserve: true
